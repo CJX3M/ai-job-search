@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Santa, la impresora de medianoche</title>
+<meta name="claude:search" content="Animación interactiva de Santa repartiendo regalos como una impresora de punto, siguiendo el meridiano de medianoche sobre un mapa plano del mundo. Se puede pausar, cambiar la velocidad y recorrer la noche con una barra de tiempo.">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -209,7 +210,11 @@ $('reset').onclick = () => { t = 0; setPlaying(true); };
 $('seek').oninput = e => { t = +e.target.value; };
 addEventListener('resize', size);
 
+// Conserva el punto de la animación si la página se actualiza.
+window.claude?.hot?.snapshot(() => ({t, rate, playing}));
+function start(d) { if (d && 't' in d) { t = d.t; rate = d.rate; setPlaying(d.playing); setRate(rate); } }
 size(); setRate(rate);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 let last;
 requestAnimationFrame(function loop(now) {
   const dt = Math.min(.1, (now - (last ?? now)) / 1000); last = now;
